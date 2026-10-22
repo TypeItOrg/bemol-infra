@@ -501,11 +501,11 @@ def start(args):
             state["images"][app] = build_image(state, app, repo, artifacts)
             private_json(state_path, state)
         run(["openssl", "req", "-x509", "-nodes", "-newkey", "rsa:2048", "-days", "2", "-subj", "/CN=bemol-acceptance-local",
-             "-addext", "subjectAltName=DNS:testing.typeit.com.ar,DNS:*.testing.typeit.com.ar,DNS:staging.typeit.com.ar,DNS:*.staging.typeit.com.ar",
+             "-addext", "subjectAltName=DNS:testing.bemol.com.ar,DNS:*.testing.bemol.com.ar,DNS:staging.bemol.com.ar,DNS:*.staging.bemol.com.ar",
              "-keyout", private / "key.pem", "-out", private / "cert.pem"], timeout=30)
         (private / "key.pem").chmod(0o600)
         admins = {key: make_stack(state, key, domain, private) for key, domain in
-                  (("qa", "testing.typeit.com.ar"), ("staging", "staging.typeit.com.ar"))}
+                  (("qa", "testing.bemol.com.ar"), ("staging", "staging.bemol.com.ar"))}
         private_json(state_path, state)
         for key, item in state["stacks"].items():
             compose(state, key, "config", "--quiet")

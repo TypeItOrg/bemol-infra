@@ -281,7 +281,7 @@
   "sourcePaths": {
     "Q01": [
       "infra/compose.yaml",
-      "infra/compose.dokploy.staging.yaml",
+      "infra/compose.staging.yaml",
       "infra/scripts/verification/runtime.py"
     ],
     "Q02": [
@@ -296,6 +296,7 @@
     ],
     "Q04": [
       "infra/Makefile",
+      "infra/scripts/deploy-staging.sh",
       "infra/tests/infra-config.test.py",
       "api/.github/workflows/deploy-staging.yaml",
       "ui/.github/workflows/deploy-staging.yaml"
@@ -361,9 +362,8 @@
     ],
     "D01": [
       "infra/docs/institutional-access-checklist.md",
-      "infra/docs/DOKPLOY-STAGING.md",
-      "infra/docs/DOKPLOY-STAGING-REFERENCIA.md",
-      "infra/.env.dokploy.staging.example",
+      "infra/docs/STAGING.md",
+      "infra/.env.staging.example",
       "api/.env.dev.example",
       "ui/.env.example"
     ],

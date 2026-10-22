@@ -5,10 +5,13 @@ $(error ENV must be staging)
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help backup-db verify-institutional-access test
+.PHONY: help deploy backup-db verify-institutional-access test
 
 help:
-	@printf '%s\n' 'Deploy, variables, estado y logs: usar Dokploy (docs/DOKPLOY-STAGING.md).' 'make backup-db: backup PostgreSQL de staging.' 'make test: comprobaciones de infraestructura sin desplegar.'
+	@printf '%s\n' 'make deploy: validar, respaldar y desplegar staging por Compose.' 'make backup-db: backup PostgreSQL de staging.' 'make test: comprobaciones de infraestructura sin desplegar.'
+
+deploy:
+	bash ./scripts/deploy-staging.sh
 
 # Disable the previous timer before switching to bemol-backup@staging.service.
 backup-db:

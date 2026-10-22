@@ -1,74 +1,62 @@
-# Install as a separate file under Dokploy's Traefik dynamic directory.
-# Do not paste into the main/static config or replace Dokploy's other files.
-# General HTTP/HTTPS routing is managed in Dokploy Domains.
-# Keep wildcard/specialized routers and shared middlewares here.
+# Install as /etc/bemol/traefik/dynamic/traefik-staging.yaml.
 http:
   routers:
-    bemol-staging-institutions:
+    bemol-staging:
       entryPoints: [websecure]
-      rule: HostRegexp(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?\.staging\.typeit\.com\.ar$`)
+      rule: Host(`staging.bemol.com.ar`)
       priority: 100
       service: bemol-staging
-      middlewares: [bemol-direct, bemol-common, bemol-rate-direct, bemol-flight-direct, bemol-flight-host]
+      middlewares: [bemol-cloudflare-only, bemol-common, bemol-rate-cloudflare, bemol-flight-cloudflare, bemol-flight-host]
       tls: &staging-tls
         certResolver: cloudflare-staging
         domains:
-          - main: staging.typeit.com.ar
-            sans: ["*.staging.typeit.com.ar"]
+          - main: staging.bemol.com.ar
+
+    bemol-staging-http:
+      entryPoints: [web]
+      rule: Host(`staging.bemol.com.ar`)
+      service: noop@internal
+      middlewares: [bemol-cloudflare-only, bemol-https]
 
     bemol-staging-write:
       entryPoints: [websecure]
-      rule: Host(`staging.typeit.com.ar`) && (Method(`POST`) || Method(`PUT`) || Method(`PATCH`))
+      rule: Host(`staging.bemol.com.ar`) && (Method(`POST`) || Method(`PUT`) || Method(`PATCH`))
       priority: 200
       service: bemol-staging
       middlewares: [bemol-cloudflare-only, bemol-common, bemol-rate-cloudflare, bemol-flight-cloudflare, bemol-flight-host, bemol-body]
       tls: *staging-tls
 
-    bemol-staging-institutions-write:
-      entryPoints: [websecure]
-      rule: HostRegexp(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?\.staging\.typeit\.com\.ar$`) && (Method(`POST`) || Method(`PUT`) || Method(`PATCH`))
-      priority: 200
-      service: bemol-staging
-      middlewares: [bemol-direct, bemol-common, bemol-rate-direct, bemol-flight-direct, bemol-flight-host, bemol-body]
-      tls: *staging-tls
-
     bemol-staging-auth:
       entryPoints: [websecure]
-      rule: Host(`staging.typeit.com.ar`) && Method(`POST`) && PathRegexp(`^/(auth/(login|register|password-recovery(/reset)?)|admin/auth/login)/?$`)
+      rule: Host(`staging.bemol.com.ar`) && Method(`POST`) && PathRegexp(`^/(auth/(login|register|password-recovery(/reset)?)|admin/auth/login)/?$`)
       priority: 300
       service: bemol-staging
       middlewares: [bemol-cloudflare-only, bemol-common, bemol-rate-cloudflare, bemol-auth-cloudflare, bemol-flight-cloudflare, bemol-flight-host, bemol-body]
       tls: *staging-tls
 
-    bemol-staging-institutions-auth:
-      entryPoints: [websecure]
-      rule: HostRegexp(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?\.staging\.typeit\.com\.ar$`) && Method(`POST`) && PathRegexp(`^/(auth/(login|register|password-recovery(/reset)?)|admin/auth/login)/?$`)
-      priority: 300
-      service: bemol-staging
-      middlewares: [bemol-direct, bemol-common, bemol-rate-direct, bemol-auth-direct, bemol-flight-direct, bemol-flight-host, bemol-body]
-      tls: *staging-tls
-
     bemol-staging-private-paths:
       entryPoints: [websecure]
-      rule: (Host(`staging.typeit.com.ar`) || HostRegexp(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?\.staging\.typeit\.com\.ar$`)) && (PathPrefix(`/actuator`) || Path(`/api/v1`) || PathPrefix(`/api/v1/`))
+      rule: Host(`staging.bemol.com.ar`) && (PathPrefix(`/actuator`) || Path(`/api/v1`) || PathPrefix(`/api/v1/`))
       priority: 400
       service: noop@internal
       middlewares: [bemol-headers, bemol-deny]
       tls: *staging-tls
 
-    bemol-staging-www:
+    traefik-staging:
       entryPoints: [websecure]
-      rule: Host(`www.staging.typeit.com.ar`)
-      priority: 500
-      service: noop@internal
-      middlewares: [bemol-headers, bemol-canonical]
-      tls: *staging-tls
+      rule: Host(`traefik-staging.bemol.com.ar`)
+      service: api@internal
+      middlewares: [bemol-cloudflare-only, bemol-common, bemol-rate-cloudflare, bemol-flight-cloudflare, bemol-flight-host, traefik-dashboard-auth, traefik-dashboard-root]
+      tls:
+        certResolver: cloudflare-staging
+        domains:
+          - main: traefik-staging.bemol.com.ar
 
-    bemol-staging-http:
+    traefik-staging-http:
       entryPoints: [web]
-      rule: HostRegexp(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?\.staging\.typeit\.com\.ar$`)
+      rule: Host(`traefik-staging.bemol.com.ar`)
       service: noop@internal
-      middlewares: [bemol-canonical, bemol-https]
+      middlewares: [bemol-cloudflare-only, bemol-https]
 
   services:
     bemol-staging:
@@ -89,6 +77,22 @@ http:
         idleConnTimeout: 30s
 
   middlewares:
+    traefik-dashboard-auth:
+      basicAuth:
+        usersFile: /etc/traefik/dynamic/.secrets/dashboard-users
+        removeHeader: true
+
+    traefik-dashboard-root:
+      redirectRegex:
+        regex: '^https://traefik-staging\.bemol\.com\.ar/?$'
+        replacement: https://traefik-staging.bemol.com.ar/dashboard/
+        permanent: true
+
+    bemol-https:
+      redirectScheme:
+        scheme: https
+        permanent: true
+
     bemol-common:
       chain:
         middlewares: [bemol-headers, bemol-compress]
@@ -121,15 +125,7 @@ http:
           - application/xml+rss
           - image/svg+xml
 
-    # Direct institutional traffic must never supply its own trusted CF headers.
-    bemol-direct:
-      headers:
-        customRequestHeaders:
-          CF-Connecting-IP: ""
-          CF-Connecting-IPv6: ""
-          True-Client-IP: ""
-
-    # Only the generic hostname is proxied by CF. Check the TCP peer BEFORE
+    # For proxied application traffic, check the TCP peer BEFORE
     # interpreting CF-Connecting-IP; these ranges do not authenticate our zone.
     bemol-cloudflare-only:
       ipAllowList:
@@ -157,27 +153,13 @@ http:
           - 2a06:98c0::/29
           - 2c0f:f248::/32
 
-    bemol-rate-direct:
-      rateLimit: &direct-rate
+    bemol-rate-cloudflare:
+      rateLimit:
         average: 20
         period: 1s
         burst: 100
-        sourceCriterion:
-          ipStrategy:
-            depth: 0
-
-    bemol-rate-cloudflare:
-      rateLimit:
-        <<: *direct-rate
         sourceCriterion: &cloudflare-source
           requestHeaderName: CF-Connecting-IP
-
-    bemol-auth-direct:
-      rateLimit:
-        <<: *direct-rate
-        average: 30
-        period: 1m
-        burst: 20
 
     bemol-auth-cloudflare:
       rateLimit:
@@ -188,13 +170,6 @@ http:
 
     # Requests in flight, not Nginx TCP connections. Buckets are per router and
     # Traefik instance; 200/hostname is NOT the former shared 200/server bound.
-    bemol-flight-direct:
-      inFlightReq:
-        amount: 50
-        sourceCriterion:
-          ipStrategy:
-            depth: 0
-
     bemol-flight-cloudflare:
       inFlightReq:
         amount: 50
@@ -218,14 +193,3 @@ http:
       ipAllowList:
         # The unspecified address cannot be a connected TCP peer. Not /0.
         sourceRange: [0.0.0.0/32]
-
-    bemol-canonical:
-      redirectRegex:
-        regex: '^https?://www\.staging\.typeit\.com\.ar(:[0-9]+)?/(.*)'
-        replacement: 'https://staging.typeit.com.ar/${2}'
-        permanent: true
-
-    bemol-https:
-      redirectScheme:
-        scheme: https
-        permanent: true

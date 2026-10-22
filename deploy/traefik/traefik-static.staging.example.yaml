@@ -1,8 +1,19 @@
-# FRAGMENT ONLY: merge these keys into Dokploy's EXISTING static configuration.
-# Preserve providers, addresses, existing resolvers, redirections and panel config.
-# Do not copy this example over traefik.yml or into the dynamic directory.
+# Install as /etc/bemol/traefik/traefik.yml with the existing ACME contact.
+api:
+  dashboard: true
+  insecure: false
+
+providers:
+  file:
+    directory: /etc/traefik/dynamic
+    watch: true
+
+log:
+  level: INFO
+
 entryPoints:
   web:
+    address: ":80"
     forwardedHeaders:
       insecure: false
       trustedIPs: &cloudflare-proxies
@@ -34,6 +45,7 @@ entryPoints:
         writeTimeout: 0s
         idleTimeout: 30s
   websecure:
+    address: ":443"
     forwardedHeaders:
       insecure: false
       trustedIPs: *cloudflare-proxies
@@ -43,7 +55,10 @@ certificatesResolvers:
   cloudflare-staging:
     acme:
       email: replace-with-acme-contact@example.invalid
-      storage: /etc/dokploy/traefik/dynamic/.secrets/acme-cloudflare-staging.json
+      storage: /etc/traefik/dynamic/.secrets/acme-cloudflare-staging.json
       dnsChallenge:
         provider: cloudflare
         resolvers: ["1.1.1.1:53", "8.8.8.8:53"]
+        propagation:
+          # Authoritative checks remain enabled; recursive caches may lag.
+          requireAllRNS: false
