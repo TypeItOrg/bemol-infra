@@ -1,5 +1,6 @@
 .env.*
 !.env.*.example
+deploy/certbot/cloudflare.ini
 .deploy/
 build/
 __pycache__/
