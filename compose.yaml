@@ -102,6 +102,7 @@ services:
       MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-true}
       MAIL_SMTP_STARTTLS: ${MAIL_SMTP_STARTTLS:-true}
       MAIL_FROM: ${MAIL_FROM:?MAIL_FROM is required}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
       BRAND_LOGO_URL: ${BRAND_LOGO_URL:-}
 
       # =============================================================================

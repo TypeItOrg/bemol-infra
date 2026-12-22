@@ -91,7 +91,7 @@ Staging envía `X-Robots-Tag: noindex`.
 
 - Tráfico general: 20 solicitudes/s por cliente, burst 100.
 - Autenticación por cliente: promedio de 2 solicitudes/min, burst 4, en los POST
-  definidos en el mapa. Incluye registro, recuperación y los pasos de las llaves
+  definidos en el mapa. Incluye el formulario de contacto de la landing, registro, recuperación y los pasos de las llaves
   de acceso; una ráfaga desde reposo admite hasta cinco solicitudes.
 - Escrituras globales (`POST`, `PUT`, `PATCH`, `DELETE`): 5 solicitudes/s, burst 10,
   por entorno, compartidas entre los hosts de ese entorno. Incluye autenticación y Server Actions,
