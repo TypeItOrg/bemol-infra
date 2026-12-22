@@ -13,7 +13,10 @@ aplicación no instala ni actualiza estos archivos; ver [STAGING.md](STAGING.md)
 | [sites-available/staging.bemol.com.ar.conf](../deploy/nginx/sites-available/staging.bemol.com.ar.conf) | `/etc/nginx/sites-available/staging.bemol.com.ar.conf` — dominios y certificado de staging |
 | [sites-available/bemol.com.ar.conf](../deploy/nginx/sites-available/bemol.com.ar.conf) | `/etc/nginx/sites-available/bemol.com.ar.conf` — dominios y certificado de producción |
 | [snippets/bemol-cloudflare.conf](../deploy/nginx/snippets/bemol-cloudflare.conf) | `/etc/nginx/snippets/bemol-cloudflare.conf` — rangos confiables e IP real |
-| [snippets/bemol-application.conf](../deploy/nginx/snippets/bemol-application.conf) | `/etc/nginx/snippets/bemol-application.conf` — TLS común, headers y rutas compartidas |
+| [snippets/bemol-application.conf](../deploy/nginx/snippets/bemol-application.conf) | `/etc/nginx/snippets/bemol-application.conf` — TLS común, límites y rutas compartidas |
+| [snippets/bemol-security-headers.conf](../deploy/nginx/snippets/bemol-security-headers.conf) | `/etc/nginx/snippets/bemol-security-headers.conf` — headers de seguridad, comunes al portal y la landing |
+| [snippets/bemol-proxy.conf](../deploy/nginx/snippets/bemol-proxy.conf) | `/etc/nginx/snippets/bemol-proxy.conf` — envío de solicitudes a Next.js |
+| [snippets/bemol-landing.conf](../deploy/nginx/snippets/bemol-landing.conf) | `/etc/nginx/snippets/bemol-landing.conf` — landing estática en el dominio general |
 
 `deploy/nginx/` replica la estructura de `/etc/nginx`. El global incluye
 `conf.d/*.conf` y `sites-enabled/*` dentro de `http`. `conf.d/bemol.conf` se carga
@@ -68,6 +71,22 @@ Los errores HTTP que Next.js devuelve se conservan (`proxy_intercept_errors off`
 el fallback no reemplaza errores funcionales ni respuestas JSON de la aplicación.
 Las rutas `/__bemol/maintenance` y `/__bemol/unavailable` son internas de Nginx.
 
+## Landing
+
+`bemol-landing` se publica como archivos estáticos en `/var/www/bemol-landing`
+(`<entorno>` enlaza a `releases/<commit>`; `shared/_astro` es común). Sólo la incluye
+el dominio general; hoy, el de staging. Instituciones y `admin` no cambian.
+
+- `/`: landing para `GET/HEAD` sin cookies de sesión institucional. Con sesión, o con
+  otro método, responde el portal, cuyo inicio también es `/`.
+- `/_astro/`, `robots.txt` y `sitemap.xml`: landing.
+- `/brand/` y `/fonts/`: landing y, si el archivo no existe, el portal.
+- Todo lo demás, incluido `/auth/login`: portal.
+
+Los archivos se sirven comprimidos de antemano (`gzip_static`) y tienen límites
+propios (50 solicitudes/s por cliente, burst 200), así no consumen la cuota del portal.
+Staging envía `X-Robots-Tag: noindex`.
+
 ## Límites y respuestas
 
 - Tráfico general: 20 solicitudes/s por cliente, burst 100.
@@ -85,9 +104,9 @@ Las rutas `/__bemol/maintenance` y `/__bemol/unavailable` son internas de Nginx.
 - Cuerpo máximo: 32 MiB. Respuestas sin buffering para streaming y compresión gzip.
 - Sin caché HTTP compartida: Next.js conserva sus headers `Cache-Control`.
 
-Los headers de seguridad y TLS están en `bemol-application.conf`, compartido por el
-dominio general y los subdominios HTTPS. No agregar `add_header` en un `location`
-sin conservar los heredados.
+TLS está en `bemol-application.conf`, compartido por el dominio general y los
+subdominios HTTPS. Un `location` con `add_header` pierde los heredados: incluir
+`bemol-security-headers.conf` en él.
 La caché de sesiones TLS no almacena respuestas HTTP.
 
 Los límites son un punto de partida operativo, no una garantía de capacidad ante

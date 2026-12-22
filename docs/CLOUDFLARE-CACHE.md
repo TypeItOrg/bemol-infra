@@ -36,6 +36,29 @@ La regla cubre staging y producción porque comparten zona; cada host tiene su
 propia entrada en caché. La regla no filtra por `v`: los logos sin versión
 responden `no-store` y Cloudflare no los guarda.
 
+## Landing
+
+Los archivos de la landing tienen extensión y se cachean sin reglas. El HTML de `/`
+no: cada visita llega al VPS. Para servirlo desde el borde, una vez publicada en
+producción, crear otra regla:
+
+- Nombre: `Landing`
+- Expresión (editor):
+
+  ```txt
+  (http.host eq "bemol.com.ar" and http.request.uri.path eq "/"
+   and not http.cookie contains "institutional_")
+  ```
+
+- Cache eligibility: **Eligible for cache**.
+- Edge TTL: **Use cache-control header if present, bypass cache if not**.
+- Browser TTL: **Respect origin TTL**.
+
+La condición de la cookie es imprescindible: sin ella, quien inició sesión recibiría
+la landing en lugar de su inicio. Nginx envía `Cloudflare-CDN-Cache-Control` con una
+hora, así que un despliegue puede tardar eso en verse; para adelantarlo, purgar
+`https://bemol.com.ar/`.
+
 ## Formatos
 
 Cloudflare (planes no Enterprise) ignora `Vary: Accept`. Next sirve WebP a todos
