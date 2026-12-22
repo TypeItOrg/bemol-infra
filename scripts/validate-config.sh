@@ -52,7 +52,7 @@ else:
         errors.append(f"bemol-cloudflare.conf: set_real_ip_from ({len(real_ips)}) != geo peer CIDRs ({len(geo_ips)})")
 
 # 2. Nginx application edge boundaries & headers
-app_conf = read("deploy/nginx/snippets/bemol-application.conf") + read("deploy/nginx/snippets/bemol-proxy.conf")
+app_conf = read("deploy/nginx/snippets/bemol-common.conf") + read("deploy/nginx/snippets/bemol-application.conf") + read("deploy/nginx/snippets/bemol-proxy.conf")
 for private_loc in [r"location\s+\^~\s+/actuator\s*\{\s*return\s+403;",
                     r"location\s+=\s+/api/v1\s*\{\s*return\s+403;",
                     r"location\s+\^~\s+/api/v1/\s*\{\s*return\s+403;"]:

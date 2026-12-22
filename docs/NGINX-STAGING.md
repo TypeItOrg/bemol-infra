@@ -77,11 +77,16 @@ Las rutas `/__bemol/maintenance` y `/__bemol/unavailable` son internas de Nginx.
 (`<entorno>` enlaza a `releases/<commit>`; `shared/_astro` es común). Sólo la incluye
 el dominio general de cada entorno. Instituciones y `admin` no cambian.
 
-- `/`: landing para `GET/HEAD` sin cookies de sesión institucional. Con sesión, o con
-  otro método, responde el portal, cuyo inicio también es `/`.
+- `/`: landing, con o sin sesión iniciada.
 - `/_astro/`, `robots.txt` y `sitemap.xml`: landing.
 - `/brand/` y `/fonts/`: landing y, si el archivo no existe, el portal.
-- Todo lo demás, incluido `/auth/login`: portal.
+- `/api/public/contact` y `/api/health`: portal. El resto de `/api/` y `/_next/`: `404`.
+- `/sw.js`: da de baja el service worker que el portal registró en este dominio.
+- Todo lo demás, incluido `/auth/login`: redirige a `/`. Cada institución ingresa por su
+  subdominio.
+
+Producción todavía no incluye `bemol-landing-only.conf`: con sesión, `/` responde el portal,
+y las demás rutas también.
 
 Los archivos se sirven comprimidos de antemano (`gzip_static`) y tienen límites
 propios (50 solicitudes/s por cliente, burst 200), así no consumen la cuota del portal.
@@ -104,7 +109,7 @@ Staging envía `X-Robots-Tag: noindex`.
 - Cuerpo máximo: 32 MiB. Respuestas sin buffering para streaming y compresión gzip.
 - Sin caché HTTP compartida: Next.js conserva sus headers `Cache-Control`.
 
-TLS está en `bemol-application.conf`, compartido por el dominio general y los
+TLS está en `bemol-common.conf`, compartido por el dominio general y los
 subdominios HTTPS. Un `location` con `add_header` pierde los heredados: incluir
 `bemol-security-headers.conf` en él.
 La caché de sesiones TLS no almacena respuestas HTTP.
