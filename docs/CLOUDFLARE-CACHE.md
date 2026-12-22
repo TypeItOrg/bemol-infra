@@ -45,18 +45,15 @@ no: cada visita llega al VPS. Para servirlo desde el borde, crear otra regla:
 - Expresión (editor):
 
   ```txt
-  (http.host eq "bemol.com.ar" and http.request.uri.path eq "/"
-   and not http.cookie contains "institutional_")
+  (http.host eq "bemol.com.ar" and http.request.uri.path eq "/")
   ```
 
 - Cache eligibility: **Eligible for cache**.
 - Edge TTL: **Use cache-control header if present, bypass cache if not**.
 - Browser TTL: **Respect origin TTL**.
 
-La condición de la cookie es imprescindible: sin ella, quien inició sesión recibiría
-la landing en lugar de su inicio. Nginx envía `Cloudflare-CDN-Cache-Control` con una
-hora, así que un despliegue puede tardar eso en verse; para adelantarlo, purgar
-`https://bemol.com.ar/`.
+Nginx envía `Cloudflare-CDN-Cache-Control` con una hora, así que un despliegue puede
+tardar eso en verse; para adelantarlo, purgar `https://bemol.com.ar/`.
 
 ## Formatos
 

@@ -85,9 +85,6 @@ el dominio general de cada entorno. Instituciones y `admin` no cambian.
 - Todo lo demás, incluido `/auth/login`: redirige a `/`. Cada institución ingresa por su
   subdominio.
 
-Producción todavía no incluye `bemol-landing-only.conf`: con sesión, `/` responde el portal,
-y las demás rutas también.
-
 Los archivos se sirven comprimidos de antemano (`gzip_static`) y tienen límites
 propios (50 solicitudes/s por cliente, burst 200), así no consumen la cuota del portal.
 Staging envía `X-Robots-Tag: noindex`.
