@@ -75,7 +75,7 @@ Las rutas `/__bemol/maintenance` y `/__bemol/unavailable` son internas de Nginx.
 
 `bemol-landing` se publica como archivos estáticos en `/var/www/bemol-landing`
 (`<entorno>` enlaza a `releases/<commit>`; `shared/_astro` es común). Sólo la incluye
-el dominio general; hoy, el de staging. Instituciones y `admin` no cambian.
+el dominio general de cada entorno. Instituciones y `admin` no cambian.
 
 - `/`: landing para `GET/HEAD` sin cookies de sesión institucional. Con sesión, o con
   otro método, responde el portal, cuyo inicio también es `/`.

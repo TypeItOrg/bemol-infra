@@ -39,8 +39,7 @@ responden `no-store` y Cloudflare no los guarda.
 ## Landing
 
 Los archivos de la landing tienen extensión y se cachean sin reglas. El HTML de `/`
-no: cada visita llega al VPS. Para servirlo desde el borde, una vez publicada en
-producción, crear otra regla:
+no: cada visita llega al VPS. Para servirlo desde el borde, crear otra regla:
 
 - Nombre: `Landing`
 - Expresión (editor):
