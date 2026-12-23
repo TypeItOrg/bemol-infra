@@ -55,6 +55,12 @@ no: cada visita llega al VPS. Para servirlo desde el borde, crear otra regla:
 Nginx envía `Cloudflare-CDN-Cache-Control` con una hora, así que un despliegue puede
 tardar eso en verse; para adelantarlo, purgar `https://bemol.com.ar/`.
 
+La portada también lleva `no-transform`: así Cloudflare no le agrega el script de
+JavaScript Detections (en el plan Free no se puede apagar) ni el de Web Analytics,
+que por eso no cuenta sus visitas. Es solo para `/` del dominio principal: los
+subdominios de las instituciones conservan la detección. El formulario de contacto
+mantiene sus propios límites de envío.
+
 ## Formatos
 
 Cloudflare (planes no Enterprise) ignora `Vary: Accept`. Next sirve WebP a todos
