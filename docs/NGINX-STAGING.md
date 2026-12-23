@@ -78,7 +78,8 @@ Las rutas `/__bemol/maintenance` y `/__bemol/unavailable` son internas de Nginx.
 el dominio general de cada entorno. Instituciones y `admin` no cambian.
 
 - `/`: landing, con o sin sesión iniciada.
-- `/_astro/`, `robots.txt` y `sitemap.xml`: landing.
+- `/_astro/`, `llms.txt`, `robots.txt` y `sitemap.xml`: landing.
+- `/.well-known/`: 404.
 - `/brand/` y `/fonts/`: landing y, si el archivo no existe, el portal.
 - `/api/public/contact` y `/api/health`: portal. El resto de `/api/` y `/_next/`: `404`.
 - `/sw.js`: da de baja el service worker que el portal registró en este dominio.
