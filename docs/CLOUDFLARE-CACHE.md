@@ -57,7 +57,7 @@ tardar eso en verse; para adelantarlo, purgar `https://bemol.com.ar/`.
 
 La portada también lleva `no-transform`: así Cloudflare no le agrega el script de
 JavaScript Detections (en el plan Free no se puede apagar) ni el de Web Analytics,
-que por eso no cuenta sus visitas. Es solo para `/` del dominio principal: los
+que la landing carga por su cuenta (`src/scripts/analytics.ts`). Es solo para `/` del dominio principal: los
 subdominios de las instituciones conservan la detección. El formulario de contacto
 mantiene sus propios límites de envío.
 
