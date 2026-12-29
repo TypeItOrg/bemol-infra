@@ -47,6 +47,18 @@ services:
       options:
         max-size: ${LOG_MAX_SIZE:-10m}
         max-file: ${LOG_MAX_FILES:-5}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then((r) => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
 
   api:
     image: &api-image ${API_IMAGE:-ghcr.io/typeitorg/bemol-api}:${API_VERSION:?API_VERSION is required}
@@ -155,9 +167,9 @@ services:
           "--silent",
           "http://localhost:8080/actuator/health/readiness",
         ]
-      interval: 30s
+      interval: 10s
       timeout: 5s
-      retries: 3
+      retries: 6
       start_period: 480s
 
   redis:

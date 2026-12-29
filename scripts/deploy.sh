@@ -58,5 +58,5 @@ for attempt in 1 2; do
   fi
 
   echo "Deploy wait failed, retrying once" >&2
-  sleep 15
+  sleep 5
 done
